@@ -24,7 +24,7 @@ int main() {
     comms_init();
     bl_state_machine_init();
     for (int i = 0; i < 4; i++) {
-        led_toggle(LED_SYNC);
+        led_toggle(LED_FW_WRITE);
         sys_time_delay_ms(50);
     }
     while (1) {

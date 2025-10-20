@@ -5,7 +5,7 @@
 #include "led.h"
 #include "simple-sw-timer.h"
 
-#define DEFAULT_TIMEOUT 2000 // ms
+#define DEFAULT_TIMEOUT 5000 // ms
 #define SYNC_LEN 4
 
 static uint8_t sync_seq[SYNC_LEN] = {0};
@@ -51,11 +51,8 @@ static bool did_timeout() {
 }
 
 BootloaderState bl_wait_sync(void) {
-    if (!bl_check_sync(uart_receive_byte())) {
-        if (did_timeout()) {
-            return BL_STATE_FAIL;
-        }
-        return BL_STATE_SYNC;
+    if (!uart_data_available() || !bl_check_sync(uart_receive_byte())) {
+        return did_timeout() ? BL_STATE_FAIL : BL_STATE_SYNC;
     }
     simple_timer_reset(&timeout_timer);
     led_set(LED_SYNC, 1);

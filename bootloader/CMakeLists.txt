@@ -12,7 +12,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -T ${LINKER_SCRIPT}")
 set(CPU_FLAGS "-mcpu=cortex-m3")
 # Set compiler flags
 add_compile_options(${CPU_FLAGS} ${COMMON_FLAGS})
-SET(CMAKE_C_FLAGS_RELEASE "-O3 -s")
+SET(CMAKE_C_FLAGS_RELEASE "-Os")
 
 SET(FIRMWARE_DIR ${CMAKE_SOURCE_DIR}/../firmware/)
 # Include directories

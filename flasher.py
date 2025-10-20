@@ -58,8 +58,6 @@ class BootloaderFlasher:
         self.serial = Serial(serial_port, baud_rate, timeout=0.1)
         logger.info(f"Opened serial port {serial_port} at {baud_rate} baud")
         self.serial.reset_input_buffer()
-        self.serial.set_output_flow_control(False)
-        self.serial.set_input_flow_control(False)
 
     def send_sync(self):
         self.serial.write(SYNC_BYTES)
@@ -190,14 +188,14 @@ if __name__ == "__main__":
         basicConfig(level="DEBUG", format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     else:
         basicConfig(level="INFO", format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-    protocol = BootloaderFlasher(args.port, args.baud)
+    flasher = BootloaderFlasher(args.port, args.baud)
     t0 = time.time()
-    protocol.send_sync()
+    flasher.send_sync()
     # version = protocol.request_version()
     # logger.info(f"Version: 0x{version:02X}")
-    protocol.request_update()
+    flasher.request_update()
     fw_len_bytes = os.path.getsize(args.file)
-    protocol.send_fw_length(fw_len_bytes)
+    flasher.send_fw_length(fw_len_bytes)
     ADDR_START = 0x0 + 0x8000
     curr_addr = ADDR_START
     bar = tqdm(total=fw_len_bytes, unit='B', unit_scale=True, ascii=True)
@@ -206,14 +204,14 @@ if __name__ == "__main__":
         data = f.read(chunk_size)
         while data:
             addr = curr_addr.to_bytes(FW_ADDR_LEN, byteorder='big')
-            protocol.send_fw_data(curr_addr, data)
+            flasher.send_fw_data(curr_addr, data)
             bar.update(len(data))
             curr_addr += len(data)
             data = f.read(chunk_size)
     bar.close()
-    done = protocol.receive_packet()
+    done = flasher.receive_packet()
     if done.cmd != ProtocolCmd.FW_UPDATE_DONE:
         raise ValueError(f"Expected FW_UPDATE_DONE, got {done.cmd}")
     update_time = time.time() - t0
     logger.info("Firmware update done in %ds", update_time)
-    protocol.close()
+    flasher.close()
